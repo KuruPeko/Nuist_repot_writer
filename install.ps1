@@ -15,7 +15,7 @@ $Root       = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigPath = Join-Path $Root 'config.json'
 $VendorDir  = Join-Path $Root 'vendor'
 $DesktopDir = [Environment]::GetFolderPath('Desktop')
-$Total      = 7
+$Total      = 8
 $script:WarnCount = 0
 $script:Step = 0
 
@@ -72,6 +72,21 @@ function Expand-Path($p) {
     if ($p.StartsWith('~')) { $p = Join-Path $env:USERPROFILE $p.Substring(1).TrimStart('\', '/') }
     if (-not [IO.Path]::IsPathRooted($p)) { $p = Join-Path $Root $p }
     return [IO.Path]::GetFullPath($p)
+}
+
+# 程序目录内的路径写成相对形式，整个文件夹搬走后仍可用
+function Portable-ChildPath($p) {
+    if ([string]::IsNullOrWhiteSpace($p)) { return $p }
+    try {
+        $full = [IO.Path]::GetFullPath($p)
+        $prefix = $Root.TrimEnd('\', '/') + '\'
+        if ($full.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+            return $full.Substring($prefix.Length).Replace('\', '/')
+        }
+        return $full
+    } catch {
+        return $p
+    }
 }
 
 # ---------- 0. 开场 ----------
@@ -198,6 +213,7 @@ if ($HasAccount) {
 # ---------- 3. skill ----------
 Step '检查 nuist-stem-lab-report skill'
 $SkillCandidates = @()
+$SkillCandidates += (Join-Path $Root 'skill\nuist-stem-lab-report')
 $cfgSkill = Expand-Path $cfg['skill_root']
 if ($cfgSkill) { $SkillCandidates += $cfgSkill }
 $SkillCandidates += (Join-Path $env:USERPROFILE '.agents\skills\nuist-stem-lab-report')
@@ -209,9 +225,29 @@ foreach ($c in $SkillCandidates) {
 if ($Skill) {
     Ok $Skill
 } else {
-    $Skill = Join-Path $env:USERPROFILE '.agents\skills\nuist-stem-lab-report'
+    $Skill = Join-Path $Root 'skill\nuist-stem-lab-report'
     Warn "没找到 skill。请把它放到：$Skill"
     Info 'skill 决定报告的章节结构、课程模板和验收标准；缺了它报告质量会明显下降。'
+}
+
+Step '检查 exam-cram-notes skill'
+$NoteSkillCandidates = @()
+$NoteSkillCandidates += (Join-Path $Root 'skill\exam-cram-notes')
+$cfgNoteSkill = Expand-Path $cfg['note_skill_root']
+if ($cfgNoteSkill) { $NoteSkillCandidates += $cfgNoteSkill }
+$NoteSkillCandidates += 'D:\Code\skills\note\exam-cram-notes'
+$NoteSkillCandidates += (Join-Path $env:USERPROFILE '.agents\skills\exam-cram-notes')
+
+$NoteSkill = $null
+foreach ($c in $NoteSkillCandidates) {
+    if ($c -and (Test-Path -LiteralPath (Join-Path $c 'SKILL.md'))) { $NoteSkill = $c; break }
+}
+if ($NoteSkill) {
+    Ok $NoteSkill
+} else {
+    $NoteSkill = Join-Path $Root 'skill\exam-cram-notes'
+    Warn "没找到 exam-cram-notes skill。请把它放到：$NoteSkill"
+    Info '「复习笔记」页需要它；缺了它只能使用实验报告功能。'
 }
 
 # ---------- 4. pypdf ----------
@@ -323,7 +359,8 @@ Step '写入 config.json'
 $patch = [ordered]@{
     python       = $PyForConfig
     vendor       = 'vendor'
-    skill_root   = $Skill
+    skill_root   = (Portable-ChildPath $Skill)
+    note_skill_root = (Portable-ChildPath $NoteSkill)
     work_root    = $WorkRoot
     timeout      = 2700
     port         = 8791

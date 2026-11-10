@@ -2,11 +2,19 @@
 
 **南信大理工科实验报告写作器**
 
-需搭配skill nuist-stem-lab-report使用：
+需搭配 skill `nuist-stem-lab-report` 使用（已内置在程序目录的 `skill\` 下）：
 
 [Yutai233/NUIST-stem-lab-report-skill: 这是一个面向南信大（NUIST）理工科课程实验报告自动化生成Skill，可根据用户提供的材料自动生成实验报告。](https://github.com/Yutai233/NUIST-stem-lab-report-skill)
 
 正文由 DSH 加载 skill **`nuist-stem-lab-report`** 按课程资源写作，软件本身不编造任何实验数据。
+
+两个 skill 都放在程序目录的 **`skill\`** 下统一管理：
+
+```text
+skill/
+├── nuist-stem-lab-report/   # 实验报告
+└── exam-cram-notes/         # 考前复习笔记
+```
 
 📺 **使用教程**：[南京信息工程大学 ReportWriter 使用说明与介绍（Bilibili）](https://www.bilibili.com/video/BV1iunA6xEeM/)
 
@@ -18,6 +26,13 @@
 
 **它能做什么**
 
+- **两个功能页，顶部导航切换**：`实验报告`（原有四步流程）和 `复习笔记`（新增，全自动按课件 + 往年试卷写考前笔记）
+- 右上角 **⚙ 设置** 面板：直接修改 `config.json` 里的 DSH/Python 路径、两个 skill 目录、工作区、超时、权限、端口和封面默认样式，保存后立即生效（端口/工作区需重启）
+- 复习笔记：上传 PPTX/PDF/DOCX 课件（必需）+ 往年试卷（可选）→ 全自动按 `exam-cram-notes` skill 的五阶段流程
+  产出 `00-考试分析与考频总览.md`、逐章笔记、`99-附录-公式口诀与抱佛脚.md` 和 `README.md`
+- **章节范围可选**：自动识别课件章级标题并勾选，也支持自定义范围（`第1-4章`、`1.1-1.4`）；不选则生成全部章节
+- **课件抽取范围（逐个文件确认）**：上传课件时会弹窗，为每个 PDF / PPTX 单独设置页码范围或幻灯片范围（如 `1-20,35-40`），只抽取该范围，避免大课件漏读或读偏
+- **整合版导出**：笔记完成后可在结果区一键导出整合 Word 或整合 PDF，把 00-考试分析、各章笔记和 99-附录合并成一份文档
 - 四步走：填封面 → 拖材料 →（可选）自动复现 → 启动程序
 - 封面自动生成，并保存本地填写历史：下次可从下拉框选择之前的课程/实验/姓名/班级/学号/教师/日期
 - 历史填写只保存在本机 `%LOCALAPPDATA%\ReportWriter\cover_history.json`，可一键清除
@@ -31,11 +46,11 @@
 - 运行中和完成后显示本次 token 用量：输入、输出、缓存读/写和总计
 - 支持暂停/继续：需要用户操作或补充材料时，可以暂停；补充后继续同一个 DSH 会话完成报告
 - 运行结束后自动清理本次 `dsh headless` 会话，避免 DSH 侧栏越积越多“未分组”；可在 `config.json` 关闭
-- 每次启动在后台检查 `nuist-stem-lab-report` skill 是否有更新，有更新时在页面顶部提示；不阻塞启动，也不自动覆盖本地 skill
+- 每次启动在后台检查 `nuist-stem-lab-report` skill 是否有更新，有更新时在页面顶部提示；可以选择「立即更新」（自动备份旧 skill、失败回滚）或「暂不更新」，不阻塞启动，也不在未确认时覆盖本地 skill
 - 报告由真正的 DSH agent 写：它自己加载 skill、读材料、选课程资源、画图插表，写不动会如实写进 `制作说明.md`
 - 结束后软件自己调本机 Word 把 DOCX 转成 PDF，然后亮出「打开报告 / 打开 PDF / 打开目录」
 - 历史任务可回放：表单、材料清单、完整日志、产物都在，随时能接着改；不要了可以一键删除（连文件夹一起删）
-- 一键卸载：`一键卸载.exe` 会停程序、删快捷方式和程序文件，并询问是否一起删除历史任务；不动 DSH、skill、Python、Word
+- 一键卸载：`一键卸载.exe` 会停程序、删快捷方式和程序文件，并询问是否一起删除历史任务；不动 DSH、Python、Word，程序目录里的 `skill\` 默认保留
 
 **环境要求**（缺一不可）
 
@@ -43,7 +58,8 @@
 | ------------------------------------- | -------------------------------------------- |
 | Windows 10/11                         | 用到 Edge 应用窗口、Word COM、PowerShell             |
 | [DSH](https://github.com/deepseek-ai) | 提供 `dsh` 命令；需已登录 DeepSeek Harness 账号或配置 `DEEPSEEK_API_KEY` |
-| skill `nuist-stem-lab-report`         | 提供报告结构、课程资源、模板                               |
+| skill `nuist-stem-lab-report`         | 提供报告结构、课程资源、模板；已内置在 `skill\nuist-stem-lab-report`       |
+| skill `exam-cram-notes`               | 「复习笔记」页使用；已内置在 `skill\exam-cram-notes`，可在 `config.json` 的 `note_skill_root` 改 |
 | Python                                | 用 DSH 自带的 runtime 即可（含 python-docx / Pillow） |
 | pypdf                                 | 已内置在 `vendor\`，无需联网安装；删掉后安装脚本才会尝试补装 |
 | Microsoft Word（可选）                    | 只有「同时导出 PDF」需要；没装也能交付 DOCX                   |
@@ -76,11 +92,11 @@ llm-deepseek: no API key for provider route "deepseek-official"
 （带 ReportWriter 图标）。它会：
 
 1. 找到可用的 Python 3（优先用 DSH 自带的那个），校验 `python-docx` / `Pillow`
-2. 找到 `dsh.cmd`（找不到会让你粘贴路径）和 `nuist-stem-lab-report` skill
+2. 找到 `dsh.cmd`（找不到会让你粘贴路径），并检查程序目录 `skill\` 下的 `nuist-stem-lab-report` / `exam-cram-notes`
 3. 检查 `vendor\` 里的 `pypdf`（已内置，通常直接通过；缺失时才尝试联网补装）
 4. **选择工作区**：任务、材料和报告存放的根目录，默认 `%LOCALAPPDATA%\ReportWriter\tasks`，
    安装时可以直接输入其他路径；已有历史任务不会自动迁移
-5. 按检测结果重写 `config.json`（`python` / `dsh` / `skill_root` 都写成可移植形式）
+5. 按检测结果重写 `config.json`（`python` / `dsh` / `skill_root` / `note_skill_root` 都写成可移植形式）
 6. **自检**：现场生成一张 A4 封面预览 + 一份封面 DOCX，确认能跑
 7. 在桌面建一个 `ReportWriter` 快捷方式
 
@@ -104,7 +120,9 @@ cd ReportWriter
 # & "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" -m pip install -r requirements.txt --target vendor
 ```
 
-然后改 `config.json` 里的 `dsh`（你的 dsh.cmd 路径）与 `skill_root`（skill 目录），两个都支持 `%ENV%`、`~` 和相对路径。
+然后改 `config.json` 里的 `dsh`（你的 dsh.cmd 路径）。两个 skill 默认从程序目录的
+`skill\nuist-stem-lab-report` 和 `skill\exam-cram-notes` 读取；`skill_root` / `note_skill_root`
+都支持 `%ENV%`、`~` 和相对路径。
 
 ## 1. 启动
 
@@ -243,6 +261,61 @@ DSH 会从已保存的会话上下文继续，必要时自动重试被中断的�
    进度下方实时显示本次 DSH 的 token 用量（输入/输出/缓存读/写/总计）；
 6. 亮出 **打开报告 / 打开 PDF / 输出目录** 按钮，记 `运行记录.log`，随时可以点 **中止**。
 
+## 2.5 复习笔记（第二页，全自动）
+
+点顶部导航的 **复习笔记** 切到第二页；原有实验报告页不受影响，两个页面的任务互相独立。
+
+**用法**
+
+1. 填 **课程名称**（必填）、考试类型、考试日期、开卷/闭卷、题型（后四项可选）。
+2. 在「课件材料」里拖入或选择 `.pptx` / `.pdf` / `.docx`（必需，支持整个文件夹路径）。
+   - 上传时会弹出「设置抽取范围」，**每个 PDF / PPTX 单独一行**填页码范围或幻灯片范围，例如 `1-20,35-40`；
+     留空=全部。DOCX 等格式不支持页码范围，按全文抽取。
+   - 课件区上方的 **批量预填范围** 只用来预填弹窗里的每个输入框；「读取文件夹」时也用它作为统一范围。
+   - 修改范围不会改变已上传文件，需要重新上传才会重新抽取。
+   - PPTX 会自动抽取文字，并把内嵌图片收进 `材料/附件图/`；旧版 `.ppt` 会尝试用本机 PowerPoint 转换。
+3. 在「章节 / 范围选择」里选中要写的章节（可选）：
+   - 上传课件后会自动识别 `第X章`、`Chapter X`、`1 函数`、`一、函数` 等章级标题，勾选即可；
+   - 也可以直接填自定义范围，每行一个，支持 `第1-4章`、`1.1-1.4` 等写法；
+   - 勾选章节和自定义范围会合并；两者都为空时生成全部章节。
+4. 在「往年试卷」里拖入多套试卷（可选）。没有试卷也能写，模型会跳过考频统计，
+   改用课件强调程度 + 课时占比估算，并在笔记里明确标注「估算，非统计」。
+5. 点 **🚀 开始写笔记**。软件把课件、试卷、考试信息、章节范围和输出要求一次性写进提示词，
+   让 DSH 直接加载 `exam-cram-notes` skill 并走完五个阶段，全程不再向你提问。
+
+**产物**（任务目录 `输出/复习笔记/`）
+
+```text
+复习笔记/
+├── README.md
+├── 00-考试分析与考频总览.md
+├── 01-第1章-XXX.md
+├── 02-第2章-XXX.md
+├── ...
+├── 99-附录-公式口诀与抱佛脚.md
+└── figs/ + figs/src/
+```
+
+跑完后结果区还可以导出：
+
+```text
+输出/
+├── 复习笔记整合版.docx   # 00-考试分析 + 各章笔记 + 99-附录
+└── 复习笔记整合版.pdf    # 用本机 Word 转换；没装 Word 时只能导出 DOCX
+```
+
+整合版会保留标题层级、表格、图片和列表；公式会转成可读文本（不是 Word 公式对象），
+需要在 Word 里进一步排版时可自行调整。
+
+选了章节范围时，只生成范围内的 `NN-第N章-XXX.md`；未选章节不会生成文件，总览里的考频统计、
+模块占比和 Top 20 也只统计本次范围。范围信息会存进任务，历史任务重新载入后仍会保留。
+
+运行结束后结果区可以直接打开 `README.md`、考试分析、笔记目录或输出目录。
+复习笔记任务和实验报告任务一起出现在「历史任务」里，可随时载入、继续或删除。
+
+> 全自动模式默认只产出 Markdown，不调用 Word 转 DOCX/PDF。若模型自己请求 `PAUSE`，
+> 界面会进入暂停状态，补充课件/试卷后可以沿用同一个 DSH 会话继续。
+
 ## 3. 目录结构
 
 任务目录默认放在 **`%LOCALAPPDATA%\ReportWriter\tasks\`**（即 `C:\Users\<你>\AppData\Local\ReportWriter\tasks`），
@@ -252,20 +325,42 @@ DSH 会从已保存的会话上下文继续，必要时自动重试被中断的�
 安装时可以把工作区改到其他目录（包括 D: 盘）。安装器会尝试给当前用户补工作区的 FullControl；
 补权限失败时会提示换一个目录，或需要以管理员身份修复。手工修改 `work_root` 时也要确保该目录有完全控制权。
 
+## 3.5 设置面板
+
+点右上角 **⚙ 设置**，可以直接在界面里修改 `config.json` 的参数，不需要手动编辑文件：
+
+| 分组 | 可修改项 |
+|---|---|
+| 运行环境 | `dsh`、`python`、`vendor` |
+| Skill | `skill_root`、`note_skill_root` |
+| 任务与超时 | `work_root`、`timeout`、`note_timeout`、`replay_timeout`、`dsh_permission_mode`、`cleanup_dsh_session`、`skill_update_check` |
+| 启动 | `port`、`open_browser` |
+| 封面默认 | `school_logo`、`school_logo_cm`、`school_text`、`school_font`、`school_color` |
+
+保存后会写回 `config.json` 并热加载：
+
+- 路径类配置（dsh / Python / skill / 封面素材）下一次运行立即使用；
+- `port` 和 `work_root` 需要重启软件才完全生效（界面会提示）；
+- 填错路径或端口时，面板会给出警告或直接拒绝保存。
+
 ## 4. config.json
+
+> 推荐直接在界面右上角 **⚙ 设置** 里改；下表是文件字段的完整说明，手工编辑也支持。
 
 | 键                | 说明                                                                       |
 | ---------------- | ------------------------------------------------------------------------ |
 | `dsh`            | dsh 可执行文件，默认 `D:\dsh\resources\runtime\cli\bin\dsh.cmd`                  |
 | `python`         | 打包 Python（python-docx / Pillow / pypdf 装在 `vendor`），默认指向 DSH 自带的 runtime |
 | `vendor`         | 额外依赖目录，启动时挂到 `sys.path`（相对路径按本程序目录解析）                                    |
-| `skill_root`     | `nuist-stem-lab-report` skill 目录，支持 `~` 与环境变量                            |
+| `skill_root`     | `nuist-stem-lab-report` skill 目录，默认 `skill/nuist-stem-lab-report`（相对程序目录）；支持 `~` 与环境变量 |
+| `note_skill_root` | `exam-cram-notes` skill 目录（「复习笔记」页），默认 `skill/exam-cram-notes`；目录里必须有 `SKILL.md` |
+| `note_timeout`   | 单次写复习笔记最长秒数（默认 3600 = 1 小时）                                             |
 | `work_root`      | 任务/材料/报告根目录；安装时可选择，默认 `%LOCALAPPDATA%\ReportWriter\tasks`                     |
 | `timeout`        | 单次写作最长秒数（默认 2700 = 45 分钟，超时自动 taskkill）                                  |
 | `replay_timeout` | 单次自动复现最长秒数（默认 900 = 15 分钟）                                                |
 | `dsh_permission_mode` | DSH 默认权限：`workspace-write`（安全）或 `danger-full-access`（允许外部程序，风险高）        |
 | `cleanup_dsh_session` | 运行后是否删除本次 headless 会话（默认 `true`，避免 DSH 侧栏出现“未分组”）                    |
-| `skill_update_check` | 启动时是否检查 skill 仓库更新（默认 `true`；只提示，不自动覆盖本地 skill）                        |
+| `skill_update_check` | 启动时是否检查 skill 仓库更新（默认 `true`；只提示，可选择「立即更新」或「暂不更新」，不自动覆盖本地 skill） |
 | `port`           | 首选端口                                                                     |
 | `open_browser`   | 启动后是否自动弹 Edge 应用窗口                                                       |
 | `school_logo`    | 封面红字校名素材路径，默认 `assets/校名.png`；设空字符串则用文字兜底                                |
@@ -310,6 +405,9 @@ DSH 会从已保存的会话上下文继续，必要时自动重试被中断的�
 
 **「导出 PDF」失败** → 需要本机装 Microsoft Word（软件用 COM 转换，Word 必须在沙箱外的软件进程里跑）。没装也能交付 DOCX。
 
+**「整合 PDF 导出失败」** → 和上面的 PDF 导出一样需要本机 Word；没有 Word 时先导出「整合 Word」。
+**「指定页码范围后抽不到内容」** → 页码从 1 开始，写法用 `1-20,35-40`；扫描版 PDF 没有文字层，换文字版 PDF 或直接上传截图。
+
 **「导出 PDF 很慢 / 卡住」** → Word COM 需要单独启动 Word、加载插件、重排版面和图片，首次启动往往比后续慢。
 本机若装了有道等 Word 插件（`YdWordAddIn` / `YoudaoGetWord64.Connect`），或后台残留了无窗口的
 `WINWORD.EXE`，会明显拖慢甚至卡住。可先完全关闭 Word，取消/卸载有道 Word 插件后重试；
@@ -333,6 +431,11 @@ icacls "D:\你的工作区\tasks" /grant "$($env:USERNAME):(OI)(CI)F" /T
 
 **封面字体不对** → 需要 黑体(simhei)、宋体(simsun)；Windows 一般自带。
 
+**「顶部提示 skill 有新版本」** → 点 **立即更新**：软件会从 GitHub 下载最新 skill，先备份到
+`%LOCALAPPDATA%\ReportWriter\skill_backups`，再替换内置 skill；失败会保留/恢复旧版。
+点 **暂不更新** 只隐藏本次提示，下次启动还会重新检查。新版本如果新增了课程，软件内置的
+课程下拉列表可能需要更新软件后才能看到。
+
 **任务太多** → 打开「历史任务」，每行右边的 **删除** 按钮会把任务连同它的整个文件夹（材料 / 封面 / 输出）一起删掉，
 删前有一次确认；也可以直接删 `%LOCALAPPDATA%\ReportWriter\tasks\` 里对应的目录。
 
@@ -347,7 +450,7 @@ icacls "D:\你的工作区\tasks" /grant "$($env:USERNAME):(OI)(CI)F" /T
   - **是**：程序和历史任务一起删除
   - **否**：只删程序，保留历史任务和报告
   - **取消**：不卸载
-- 不会动 DSH、`nuist-stem-lab-report` skill、Python、Word
+- 不会动 DSH、Python、Word；程序目录里的 `skill\`（两个内置 skill）默认保留
 - 如果程序目录里还有你自己放的其他文件，会保留该目录并提示
 
 卸载脚本源码是 `uninstall.ps1`，`一键卸载.exe` 只是带图标的启动器。
@@ -366,4 +469,5 @@ icacls "D:\你的工作区\tasks" /grant "$($env:USERNAME):(OI)(CI)F" /T
 
 [MIT](LICENSE) © 2026 ReportWriter Contributors
 
-skill `nuist-stem-lab-report` 不在本仓库内；它的版权与使用条款归其作者。
+`skill\` 下内置的 `nuist-stem-lab-report` 与 `exam-cram-notes` 版权与使用条款归各自作者；
+如不需要，可直接删除对应目录，并在 `config.json` 里改指其他位置。

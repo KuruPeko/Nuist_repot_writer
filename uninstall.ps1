@@ -43,7 +43,7 @@ if ($Data -eq 'Prompt') {
 
   • 停止正在运行的 ReportWriter
   • 删除程序文件和桌面快捷方式
-  • 不会动 DSH、nuist-stem-lab-report skill、Python、Word
+  • 不会动 DSH、Python、Word；程序目录里的 skill\ 会保留
 
 是否同时删除历史任务和已经导出的报告？
   %LOCALAPPDATA%\ReportWriter
@@ -208,7 +208,7 @@ if ($deleteData) {
 } else {
     Say '卸载完成：程序已删除，历史任务保留。' 'Green'
 }
-Say 'DSH、nuist-stem-lab-report skill、Python、Word 均未改动。'
+Say 'DSH、Python、Word 均未改动；程序目录里的 skill\ 已保留。'
 if (-not $NoPause) {
     Read-Host '按回车退出' | Out-Null
 }

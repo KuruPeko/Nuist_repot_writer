@@ -78,6 +78,127 @@ html, body {
 .state-pill[data-state="failed"] { background: #fdecec; color: var(--red); border-color: #f6d2d2; }
 .state-pill[data-state="paused"] { background: #fdf7e8; color: var(--amber); border-color: #f3e4bf; }
 
+/* ---------------- 顶部功能切换 ---------------- */
+.top-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef2f9;
+  border: 1px solid var(--line);
+}
+.tab {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  padding: 7px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  background: #fff;
+  color: var(--blue);
+  border-color: #d5e0ff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, .10);
+  font-weight: 600;
+}
+.tab-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: #fff;
+  background: var(--green);
+  border-radius: 999px;
+  padding: 2px 5px;
+  line-height: 1;
+}
+.field > span i.req { color: var(--blue); font-style: normal; }
+.role-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: 6px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.role-badge.paper { background: #fdf7e8; color: var(--amber); }
+.role-badge.extra { background: #e7f7f1; color: var(--green); }
+.note-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.note-empty { color: var(--ink-3); font-size: 12px; margin: 10px 0 0; }
+.note-result-files { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.note-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fbfcff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.note-file:hover { border-color: #cdd8ea; background: #f5f8ff; }
+.note-file .nf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-file .nf-size { color: var(--ink-3); font-size: 11.5px; }
+.chapter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 2px 0 10px;
+}
+.chapter-toolbar #nChapterState { margin-left: auto; }
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow: auto;
+}
+.chapter-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fbfcff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chapter-item:hover { border-color: #cdd8ea; background: #f5f8ff; }
+.chapter-item input { margin-top: 3px; accent-color: var(--blue); }
+.chapter-item .ch-title { flex: 1; min-width: 0; }
+.chapter-item .ch-src { color: var(--ink-3); font-size: 11px; margin-left: 8px; }
+.chapter-empty { color: var(--ink-3); font-size: 12px; padding: 10px 0; }
+.chapter-custom { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.chapter-custom textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  min-height: 70px;
+  resize: vertical;
+}
+.chapter-custom textarea:focus { outline: 2px solid #cfe0ff; border-color: #9db9f5; }
+@media (max-width: 1080px) {
+  .top-tabs { order: 3; width: 100%; justify-content: center; }
+  .topbar { flex-wrap: wrap; }
+}
+
 .skill-update {
   display: flex;
   align-items: center;
@@ -88,7 +209,8 @@ html, body {
   color: #8a5a12;
   font-size: 13px;
 }
-.skill-update .link { margin-left: auto; }
+.skill-update #skillUpdateText { flex: 1 1 auto; }
+.skill-update .link { margin-left: 0; }
 .skill-update .btn { flex: none; }
 
 /* ---------------- 按钮 ---------------- */
@@ -837,6 +959,60 @@ textarea { resize: vertical; line-height: 1.6; }
   font-size: 14px;
 }
 .modal-body { padding: 8px 18px 18px; overflow: auto; }
+.modal-box.config-box { width: min(920px, 94vw); max-height: 88vh; }
+.config-hint { margin: 4px 0 16px; line-height: 1.6; }
+.config-hint code { background: #eef2f9; padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
+.config-group { margin: 0 0 18px; }
+.config-group h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-left: 3px solid var(--blue);
+  padding-left: 8px;
+}
+.config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.config-grid .field.wide { grid-column: span 2; }
+.config-grid .field .hint { font-size: 11px; color: var(--ink-3); line-height: 1.45; }
+.config-grid .chk-field .chk { padding: 4px 0; }
+.config-bar { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.config-bar #configPath { margin-left: auto; word-break: break-all; text-align: right; }
+@media (max-width: 760px) {
+  .config-grid { grid-template-columns: 1fr; }
+  .config-grid .field.wide { grid-column: span 1; }
+}
+.modal-box.range-box { width: min(760px, 94vw); max-height: 86vh; }
+.range-list { display: flex; flex-direction: column; gap: 10px; }
+.range-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcff;
+}
+.range-item .ri-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.range-item .ri-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.range-item input {
+  font: inherit;
+  font-size: 12.5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.range-item input:focus { outline: 2px solid #cfe0ff; border-color: #9db9f5; }
+.range-item input:disabled { background: #f2f5fa; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .range-item { grid-template-columns: 1fr; }
+}
 
 .task-item {
   display: flex; justify-content: space-between; gap: 12px;

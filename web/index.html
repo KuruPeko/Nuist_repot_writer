@@ -18,8 +18,13 @@
       <h1>ReportWriter</h1>
     </div>
   </div>
+  <nav class="top-tabs" id="topTabs" role="tablist" aria-label="功能切换">
+    <button class="tab active" data-mode="report" role="tab" aria-selected="true">实验报告</button>
+    <button class="tab" data-mode="notes" role="tab" aria-selected="false">复习笔记<span class="tab-badge">NEW</span></button>
+  </nav>
   <div class="topbar-actions">
     <span class="state-pill" id="statePill" data-state="idle">未开始</span>
+    <button class="btn ghost" id="btnConfig">⚙ 设置</button>
     <button class="btn ghost" id="btnHistory">历史任务</button>
     <button class="btn ghost" id="btnQuit">退出</button>
   </div>
@@ -28,12 +33,13 @@
 
 <div class="skill-update" id="skillUpdate" hidden>
   <span id="skillUpdateText">nuist-stem-lab-report skill 有新版本，建议更新。</span>
+  <button class="btn primary small" id="btnSkillUpdateApply">立即更新</button>
+  <button class="btn ghost small" id="btnSkillUpdateDismiss">暂不更新</button>
   <a class="btn link small" href="https://github.com/Yutai233/NUIST-stem-lab-report-skill"
      target="_blank" rel="noopener">打开 skill 仓库</a>
-  <button class="btn ghost small" id="btnSkillUpdateAck">已更新 / 忽略</button>
 </div>
 
-<main class="layout">
+<main class="layout" id="reportLayout">
   <!-- 左：三步 -->
   <div class="col-left">
 
@@ -400,12 +406,269 @@ kill              # 关闭启动的软件"></textarea>
   </aside>
 </main>
 
+<!-- ==================== 复习笔记 ==================== -->
+<main class="layout" id="noteLayout" hidden>
+  <div class="col-left">
+
+    <!-- 1 课程信息 -->
+    <section class="card" id="nCard1">
+      <div class="card-head">
+        <h2><span class="num">1</span> 课程与考试信息</h2>
+        <span class="card-tip">课程名必填；信息越全，笔记越准</span>
+      </div>
+      <div class="form-grid">
+        <label class="field wide">
+          <span>课程名称 <i class="req">必填</i></span>
+          <input id="nCourse" placeholder="例：高等数学（上）" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>考试类型</span>
+          <select id="nExamType">
+            <option value="期末">期末考试</option>
+            <option value="期中">期中考试</option>
+            <option value="补考">补考</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>考试日期 <i class="opt">可选</i></span>
+          <input id="nExamDate" type="date">
+        </label>
+        <label class="field">
+          <span>开卷 / 闭卷</span>
+          <select id="nOpenBook">
+            <option value="闭卷">闭卷</option>
+            <option value="开卷">开卷</option>
+            <option value="未知">未知</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>题型 <i class="opt">可选</i></span>
+          <input id="nQuestionTypes" placeholder="例：选择 20 分 + 计算 60 分 + 证明 20 分" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <!-- 2 课件 -->
+    <section class="card" id="nCard2">
+      <div class="card-head">
+        <h2><span class="num">2</span> 课件材料 <i class="req">必需</i></h2>
+        <span class="card-tip">PPTX / PDF / DOCX；支持一次拖入多个或整个文件夹</span>
+      </div>
+      <div class="folder-row">
+        <input id="nCourseRange" placeholder="批量预填范围（可选）：上传时会为每个文件单独确认">
+        <button class="btn ghost small" id="nCourseRangeClear">清空预填</button>
+      </div>
+      <div class="folder-hint muted">单个上传时会对每个 PDF / PPTX 弹窗确认范围；这里的值只作为预填，也用于「读取文件夹」的统一范围。留空=全部。</div>
+      <div class="dropzone" id="nCourseDrop">
+        <div class="dz-icon">📚</div>
+        <div class="dz-main">把老师发的课件拖到这里</div>
+        <div class="dz-sub">或 <span class="link">点击选择文件</span>　·　支持 .pptx / .pdf / .docx</div>
+        <input type="file" id="nCourseInput" multiple accept=".pptx,.ppt,.pdf,.docx,.doc" hidden>
+      </div>
+      <div class="folder-row">
+        <input id="nCourseFolder" placeholder="或粘贴课件文件夹路径，例如 D:\课件\高数">
+        <button class="btn ghost small" id="nCourseFolderBtn">读取文件夹</button>
+      </div>
+      <div class="folder-hint muted">会递归读取 PPTX / PDF / DOC / DOCX，并自动抽取文字和内嵌图片</div>
+      <ul class="mats" id="nCourseList"></ul>
+      <div class="warn-line" id="nCourseWarn" hidden></div>
+    </section>
+
+    <!-- 3 章节 / 范围 -->
+    <section class="card" id="nCard3">
+      <div class="card-head">
+        <h2><span class="num">3</span> 章节 / 范围选择 <i class="opt">可选</i></h2>
+        <span class="card-tip">不选 = 生成全部章节</span>
+      </div>
+      <div class="chapter-toolbar">
+        <button class="btn ghost small" id="nChapterDetect">↻ 从课件识别章节</button>
+        <button class="btn link small" id="nChapterAll">全选</button>
+        <button class="btn link small" id="nChapterNone">清空</button>
+        <span class="muted" id="nChapterState">上传课件后可识别章节</span>
+      </div>
+      <div class="chapter-list" id="nChapterList"></div>
+      <div class="chapter-custom">
+        <span class="muted">自定义笔记范围（每行一个，支持“第1-4章”“1.1-1.4”等写法）</span>
+        <textarea id="nChapterCustom" rows="3"
+          placeholder="例：&#10;第1章 函数与极限&#10;第2-4章&#10;5.1-5.3"></textarea>
+      </div>
+      <div class="folder-hint muted">勾选章节与自定义范围会合并；两者都为空时生成全部章节。</div>
+    </section>
+
+    <!-- 4 试卷 -->
+    <section class="card" id="nCard4">
+      <div class="card-head">
+        <h2><span class="num">4</span> 往年试卷 <i class="opt">可选</i></h2>
+        <span class="card-tip">有试卷会按考频划重点；没有就按课件估算</span>
+      </div>
+      <div class="dropzone" id="nPaperDrop">
+        <div class="dz-icon">📝</div>
+        <div class="dz-main">把往年试卷拖到这里（可多套）</div>
+        <div class="dz-sub">或 <span class="link">点击选择文件</span>　·　PDF / DOCX / 图片均可</div>
+        <input type="file" id="nPaperInput" multiple accept=".pdf,.docx,.doc,.pptx,.png,.jpg,.jpeg" hidden>
+      </div>
+      <div class="folder-row">
+        <input id="nPaperFolder" placeholder="或粘贴试卷文件夹路径，例如 D:\试卷\高数">
+        <button class="btn ghost small" id="nPaperFolderBtn">读取文件夹</button>
+      </div>
+      <ul class="mats" id="nPaperList"></ul>
+      <div class="warn-line" id="nPaperWarn" hidden></div>
+    </section>
+
+    <!-- 5 开始 -->
+    <section class="card" id="nCard5">
+      <div class="card-head">
+        <h2><span class="num">5</span> 开始</h2>
+        <span class="card-tip" id="nSkillTip">exam-cram-notes skill</span>
+      </div>
+
+      <div class="run-opts">
+        <label class="field wide">
+          <span>DSH 执行权限</span>
+          <select id="nPermission">
+            <option value="workspace-write">标准（仅任务目录，推荐）</option>
+            <option value="danger-full-access">完全访问（允许运行外部程序）</option>
+          </select>
+        </label>
+        <label class="field wide">
+          <span>DSH API Key（可选；没有登录 DSH 账号时填写）</span>
+          <input id="nApiKey" type="password" autocomplete="new-password"
+                 placeholder="sk-… 只传给本次 DSH 进程，不写入磁盘或日志">
+        </label>
+        <label class="field wide">
+          <span>附加要求（可选，会作为最高优先级写进提示词）</span>
+          <input id="nExtra" placeholder="例如：只考第 1-4 章；重点讲计算题；例题要带步骤分">
+        </label>
+      </div>
+
+      <div class="auth-line" id="nAuthLine" hidden></div>
+      <div class="warn-line" id="nPermWarn" hidden></div>
+
+      <div class="run-bar">
+        <button class="btn primary big" id="nRun">🚀 开始写笔记</button>
+        <button class="btn ghost" id="nPause" hidden>暂停</button>
+        <button class="btn danger" id="nCancel" hidden>中止</button>
+        <span class="muted" id="nRunHint">上传课件后点这里，全程自动，不需要再回答 skill 的问题</span>
+      </div>
+
+      <div class="progress" id="nProgress" hidden role="progressbar"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="phead">
+          <div class="phead-text">
+            <div class="pstage" id="nStage">准备中…</div>
+            <div class="pmeta" id="nMeta"></div>
+          </div>
+          <div class="ppct" id="nPct">0%</div>
+        </div>
+        <div class="pbar"><i id="nFill"></i></div>
+        <ol class="psteps" id="nSteps"></ol>
+      </div>
+
+      <div class="token-line" id="nTokenLine" hidden></div>
+
+      <div class="pause-box" id="nPauseBox" hidden>
+        <div class="pause-title">⏸ 已暂停</div>
+        <div class="pause-reason" id="nPauseReason"></div>
+        <div class="muted">补充课件或试卷后，点「继续写笔记」沿用同一个 DSH 会话。</div>
+        <div class="run-bar">
+          <button class="btn primary" id="nResume">继续写笔记</button>
+          <button class="btn danger" id="nEndPaused">结束本次任务</button>
+        </div>
+      </div>
+
+      <div class="logbox" id="nLogbox" hidden>
+        <div class="loghead">
+          <span>运行日志</span>
+          <span class="log-state" id="nLogState">运行中…</span>
+        </div>
+        <pre id="nLog"></pre>
+      </div>
+
+      <div class="result" id="nResult" hidden>
+        <div class="result-title" id="nResultTitle">复习笔记已完成</div>
+        <div class="result-actions" id="nResultActions"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span id="nFootInfo">DSH · exam-cram-notes skill</span>
+      <button class="btn link" id="nOpenWork">打开工作目录</button>
+    </footer>
+  </div>
+
+  <aside class="col-right">
+    <div class="tips-card">
+      <h3>笔记会包含</h3>
+      <ol>
+        <li><code>00-考试分析与考频总览.md</code><br>目录大纲、模块占比、Top 20、80% 核心区、复习路线</li>
+        <li>逐章笔记：星级标注、例题解析、考点分析</li>
+        <li><code>99-附录-公式口诀与抱佛脚.md</code><br>公式速查、口诀、考前冲刺路径</li>
+        <li><code>README.md</code>：索引与推荐阅读顺序</li>
+      </ol>
+      <p class="muted small">全自动执行：软件把课件、试卷和考试信息一次性交给 DSH，模型按 exam-cram-notes skill 的五阶段流程直接产出，不再向你提问。</p>
+    </div>
+    <div class="tips-card">
+      <h3>没有往年试卷？</h3>
+      <p class="muted small">也能写。软件会要求模型跳过考频统计，改用课件强调程度和课时占比估算，并在笔记里明确标注「估算，非统计」。</p>
+    </div>
+    <div class="tips-card">
+      <h3>整合版导出</h3>
+      <p class="muted small">笔记生成后，结果区可以导出「整合 Word」或「整合 PDF」：把 00-考试分析、各章笔记和 99-附录合并成一份文档。公式会以可读文本形式保留。</p>
+    </div>
+    <div class="tips-card">
+      <h3>skill 位置</h3>
+      <p class="muted small" id="nSkillPath">正在检测…</p>
+    </div>
+  </aside>
+</main>
+
 <div class="modal" id="modal" hidden>
   <div class="modal-box">
     <div class="modal-head"><span id="modalTitle">历史任务</span>
       <button class="btn ghost small" id="modalClose">关闭</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="configModal" hidden>
+  <div class="modal-box config-box">
+    <div class="modal-head"><span>设置</span>
+      <button class="btn ghost small" id="configClose">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="config-hint muted">
+        修改后点「保存设置」。<code>端口</code> / <code>工作区目录</code> 需要重启软件后才完全生效。
+      </div>
+      <div id="configFields"></div>
+      <div class="warn-line" id="configWarn" hidden></div>
+      <div class="run-bar config-bar">
+        <button class="btn primary" id="configSave">保存设置</button>
+        <button class="btn ghost" id="configReload">重新读取</button>
+        <span class="muted" id="configPath"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="rangeModal" hidden>
+  <div class="modal-box range-box">
+    <div class="modal-head"><span>设置抽取范围</span>
+      <button class="btn ghost small" id="rangeClose">取消</button>
+    </div>
+    <div class="modal-body">
+      <div class="config-hint muted">
+        为每个文件设置要访问的 PDF 页码 / PPTX 幻灯片范围，留空 = 全部。DOCX 等格式按全文抽取。
+      </div>
+      <div id="rangeList" class="range-list"></div>
+      <div class="warn-line" id="rangeWarn" hidden></div>
+      <div class="run-bar config-bar">
+        <button class="btn primary" id="rangeStart">开始上传</button>
+        <button class="btn ghost" id="rangeClearAll">全部留空</button>
+        <span class="muted" id="rangeStatus"></span>
+      </div>
+    </div>
   </div>
 </div>
 
